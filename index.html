@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>松本深志高校 PTA評議員選出</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap');
+        
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            min-height: 100vh;
+        }
+
+        .card-container {
+            background: #ffffff;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e2e8f0;
+        }
+
+        /* スロットの基本状態: 視認性を高めるため背景を少しグレーに */
+        .slot-box {
+            width: auto;
+            min-width: 6rem;
+            height: 5.5rem;
+            padding: 0 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.75rem;
+            transition: all 0.3s ease;
+            border: 2px solid #cbd5e1;
+            background: #f1f5f9;
+        }
+
+        .slot-number {
+            font-size: 2rem;
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        .slot-name {
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-top: 0.25rem;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* 抽選中のアニメーション */
+        .slot-animation {
+            animation: slot-shake 0.1s linear infinite;
+            color: #2563eb;
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        @keyframes slot-shake {
+            0% { transform: translateY(-1px); }
+            100% { transform: translateY(1px); }
+        }
+
+        /* 評議員確定: 濃い紺背景に白文字で最高クラスの視認性 */
+        .badge-primary {
+            background: #1e3a8a; /* Deep Navy */
+            color: #ffffff !important;
+            border-color: #1e3a8a;
+            box-shadow: 0 10px 15px -3px rgba(30, 58, 138, 0.3);
+            animation: pop-in 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* 補欠確定: 濃いオレンジ背景に白文字 */
+        .badge-secondary {
+            background: #c2410c; /* Deep Orange */
+            color: #ffffff !important;
+            border-color: #c2410c;
+            box-shadow: 0 10px 15px -3px rgba(194, 65, 12, 0.3);
+            animation: pop-in 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes pop-in {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .hidden-config {
+            display: none !important;
+        }
+
+        .btn-main {
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .btn-main:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="py-8 px-4 md:px-8">
+
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-10">
+            <div class="inline-block p-4 bg-white rounded-full shadow-sm mb-4 text-blue-800 border border-slate-100">
+                <i class="fas fa-graduation-cap text-3xl"></i>
+            </div>
+            <h1 class="text-3xl md:text-4xl font-black text-slate-900 tracking-tight">
+                松本深志高校 PTA評議員選出
+            </h1>
+            <p id="target-info" class="mt-3 text-slate-600 font-bold bg-slate-200/50 inline-block px-4 py-1 rounded-full text-sm">
+                対象：出席番号 1番 〜 40番
+            </p>
+        </header>
+
+        <!-- Selection Board -->
+        <div class="card-container p-6 md:p-8 mb-10">
+            <div class="space-y-6">
+                <!-- Table Header (Enhanced for Projector Visibility) -->
+                <div class="hidden md:grid grid-cols-12 gap-4 px-6 py-3 bg-slate-100 rounded-lg text-base font-black text-slate-900 uppercase tracking-widest border border-slate-200">
+                    <div class="col-span-3 text-left">対象区分</div>
+                    <div class="col-span-6 text-center">評議員 (2名)</div>
+                    <div class="col-span-3 text-center">補欠 (1名)</div>
+                </div>
+
+                <!-- Rows -->
+                <div id="grade-rows" class="space-y-4">
+                    <!-- Year 1 -->
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center bg-slate-50 p-4 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="col-span-3 text-center md:text-left">
+                            <span class="text-xl font-black text-slate-800">１年次</span>
+                        </div>
+                        <div class="col-span-6 flex justify-center gap-4">
+                            <div class="text-center">
+                                <p class="text-xs font-black text-slate-900 mb-1 md:hidden">評議員1</p>
+                                <div id="g1-p1" class="slot-box text-slate-400">
+                                    <span class="slot-number">-</span>
+                                    <span class="slot-name"></span>
+                                </div>
+                            </div>
+                            <div class="text-center">
+                                <p class="text-xs font-black text-slate-900 mb-1 md:hidden">評議員2</p>
+                                <div id="g1-p2" class="slot-box text-slate-400">
+                                    <span class="slot-number">-</span>
+                                    <span class="slot-name"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-span-3 flex justify-center">
+                            <div class="text-center">
+                                <p class="text-xs font-black text-slate-900 mb-1 md:hidden">補欠</p>
+                                <div id="g1-alt" class="slot-box text-slate-400">
+                                    <span class="slot-number">-</span>
+                                    <span class="slot-name"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Year 2 -->
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center bg-slate-50 p-4 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="col-span-3 text-center md:text-left">
+                            <span class="text-xl font-black text-slate-800">２年次</span>
+                        </div>
+                        <div class="col-span-6 flex justify-center gap-4">
+                            <div class="text-center">
+                                <p class="text-xs font-black text-slate-900 mb-1 md:hidden">評議員1</p>
+                                <div id="g2-p1" class="slot-box text-slate-400">
+                                    <span class="slot-number">-</span>
+                                    <span class="slot-name"></span>
+                                </div>
+                            </div>
+                            <div class="text-center">
+                                <p class="text-xs font-black text-slate-900 mb-1 md:hidden">評議員2</p>
+                                <div id="g2-p2" class="slot-box text-slate-400">
+                                    <span class="slot-number">-</span>
+                                    <span class="slot-name"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-span-3 flex justify-center">
+                            <div class="text-center">
+                                <p class="text-xs font-black text-slate-900 mb-1 md:hidden">補欠</p>
+                                <div id="g2-alt" class="slot-box text-slate-400">
+                                    <span class="slot-number">-</span>
+                                    <span class="slot-name"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Year 3 -->
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center bg-slate-50 p-4 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="col-span-3 text-center md:text-left">
+                            <span class="text-xl font-black text-slate-800">３年次</span>
+                        </div>
+                        <div class="col-span-6 flex justify-center gap-4">
+                            <div class="text-center">
+                                <p class="text-xs font-black text-slate-900 mb-1 md:hidden">評議員1</p>
+                                <div id="g3-p1" class="slot-box text-slate-400">
+                                    <span class="slot-number">-</span>
+                                    <span class="slot-name"></span>
+                                </div>
+                            </div>
+                            <div class="text-center">
+                                <p class="text-xs font-black text-slate-900 mb-1 md:hidden">評議員2</p>
+                                <div id="g3-p2" class="slot-box text-slate-400">
+                                    <span class="slot-number">-</span>
+                                    <span class="slot-name"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-span-3 flex justify-center">
+                            <div class="text-center">
+                                <p class="text-xs font-black text-slate-900 mb-1 md:hidden">補欠</p>
+                                <div id="g3-alt" class="slot-box text-slate-400">
+                                    <span class="slot-number">-</span>
+                                    <span class="slot-name"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col items-center gap-6">
+            <div id="button-group" class="flex flex-wrap justify-center gap-4">
+                <button id="draw-btn" class="btn-main px-12 py-4 bg-blue-700 text-white text-xl font-black rounded-xl flex items-center">
+                    <i class="fas fa-random mr-3"></i>選出を開始する
+                </button>
+                <button id="redraw-btn" class="btn-main hidden px-12 py-4 bg-slate-900 text-white text-xl font-black rounded-xl flex items-center">
+                    <i class="fas fa-undo mr-3"></i>もう一度選出する
+                </button>
+            </div>
+            
+            <button id="reset-btn" class="px-6 py-2 text-slate-400 hover:text-red-600 font-bold transition-colors flex items-center gap-2">
+                <i class="fas fa-trash-alt"></i>結果をクリア
+            </button>
+        </div>
+
+        <!-- Settings Floating Button -->
+        <button id="config-trigger" class="fixed bottom-8 right-8 w-14 h-14 bg-white text-slate-500 hover:text-blue-700 rounded-full shadow-lg border border-slate-200 flex items-center justify-center transition-all z-40">
+            <i class="fas fa-cog text-2xl"></i>
+        </button>
+
+        <!-- Config Modal -->
+        <div id="config-panel" class="hidden-config fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+            <div class="bg-white max-w-2xl w-full p-6 md:p-10 rounded-2xl shadow-2xl overflow-y-auto max-h-[90vh]">
+                <div class="flex items-center justify-between mb-8">
+                    <h3 class="text-2xl font-black text-slate-900 flex items-center">
+                        <i class="fas fa-sliders-h mr-3 text-blue-600"></i>抽選の詳細設定
+                    </h3>
+                    <button id="config-close-btn" class="text-slate-400 hover:text-slate-600 p-2">
+                        <i class="fas fa-times text-2xl"></i>
+                    </button>
+                </div>
+
+                <div class="space-y-8">
+                    <!-- Class Size -->
+                    <section>
+                        <label class="block text-sm font-black text-slate-500 mb-3 uppercase tracking-wider">基本人数（出席番号の最大値）</label>
+                        <div class="flex items-center gap-4 bg-slate-100 p-5 rounded-xl border border-slate-200">
+                            <span class="text-lg font-bold text-slate-400">1番 〜</span>
+                            <input type="number" id="class-size" class="w-32 px-4 py-2 bg-white border-2 border-slate-300 rounded-lg focus:border-blue-600 outline-none text-xl font-black text-center" value="40" min="9" max="100">
+                            <span class="text-lg font-bold text-slate-400">番</span>
+                        </div>
+                    </section>
+
+                    <!-- Exclude Numbers -->
+                    <section>
+                        <label class="block text-sm font-black text-slate-500 mb-3 uppercase tracking-wider">除外する番号</label>
+                        <input type="text" id="exclude-numbers" class="w-full px-5 py-4 bg-slate-100 border border-slate-200 rounded-xl focus:bg-white focus:border-blue-600 focus:ring-0 outline-none transition-all text-lg font-bold text-slate-700" placeholder="例：3, 15, 22">
+                        <p class="text-[11px] text-slate-400 mt-2 font-medium">※カンマ(,)やスペースで区切って入力してください。</p>
+                    </section>
+
+                    <!-- Name List -->
+                    <section>
+                        <label class="block text-sm font-black text-slate-500 mb-3 uppercase tracking-wider">名簿（オプション）</label>
+                        <textarea id="name-list" rows="6" class="w-full px-5 py-4 bg-slate-100 border border-slate-200 rounded-xl focus:bg-white focus:border-blue-600 focus:ring-0 outline-none transition-all text-sm font-medium text-slate-700 font-mono" placeholder="1番の名前&#10;2番の名前&#10;..."></textarea>
+                        <p class="text-[11px] text-slate-400 mt-2 font-medium">※1行に1名ずつ入力。入力がない番号は番号のみ表示されます。</p>
+                    </section>
+                </div>
+
+                <div class="flex gap-4 mt-10">
+                    <button id="config-cancel" class="flex-1 py-4 bg-slate-200 text-slate-700 font-black rounded-xl hover:bg-slate-300 transition-colors">キャンセル</button>
+                    <button id="config-save" class="flex-1 py-4 bg-blue-800 text-white font-black rounded-xl hover:bg-blue-900 shadow-lg transition-colors">設定を保存して適用</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Message Toast -->
+    <div id="message-box" class="fixed bottom-10 left-1/2 transform -translate-x-1/2 px-8 py-4 rounded-full bg-slate-900 text-white text-sm font-black opacity-0 transition-all duration-300 translate-y-[20px] pointer-events-none z-[60] shadow-2xl border border-slate-700">
+        Message
+    </div>
+
+    <script>
+        // --- Application State ---
+        const state = {
+            classSize: 40,
+            excluded: [],
+            names: [],
+            isDrawing: false
+        };
+
+        // --- DOM Elements ---
+        const drawBtn = document.getElementById('draw-btn');
+        const redrawBtn = document.getElementById('redraw-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const configTrigger = document.getElementById('config-trigger');
+        const configPanel = document.getElementById('config-panel');
+        const configCloseBtn = document.getElementById('config-close-btn');
+        const configCancel = document.getElementById('config-cancel');
+        const configSave = document.getElementById('config-save');
+        const excludeInput = document.getElementById('exclude-numbers');
+        const classSizeInput = document.getElementById('class-size');
+        const nameListInput = document.getElementById('name-list');
+        const targetInfo = document.getElementById('target-info');
+        const messageBox = document.getElementById('message-box');
+
+        const slotIds = ['g1-p1', 'g1-p2', 'g1-alt', 'g2-p1', 'g2-p2', 'g2-alt', 'g3-p1', 'g3-p2', 'g3-alt'];
+
+        // --- Utils ---
+        function showMessage(text) {
+            messageBox.innerText = text;
+            messageBox.classList.remove('opacity-0', 'translate-y-[20px]');
+            messageBox.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                messageBox.classList.add('opacity-0', 'translate-y-[20px]');
+                messageBox.classList.remove('opacity-100', 'translate-y-0');
+            }, 3000);
+        }
+
+        // --- Modal Handlers ---
+        const openModal = () => configPanel.classList.remove('hidden-config');
+        const closeModal = () => configPanel.classList.add('hidden-config');
+
+        configTrigger.addEventListener('click', openModal);
+        configCloseBtn.addEventListener('click', closeModal);
+        configCancel.addEventListener('click', closeModal);
+
+        configSave.addEventListener('click', () => {
+            state.classSize = parseInt(classSizeInput.value) || 40;
+            state.excluded = excludeInput.value.split(/[,，、\s/]+/)
+                .map(n => parseInt(n.trim()))
+                .filter(n => !isNaN(n) && n >= 1 && n <= state.classSize);
+            state.names = nameListInput.value.split('\n').map(name => name.trim());
+            
+            targetInfo.innerText = `対象：出席番号 1番 〜 ${state.classSize}番`;
+            closeModal();
+            showMessage("設定を更新しました");
+        });
+
+        // --- Selection Logic ---
+        function animateSlot(element, finalValue, type) {
+            const numEl = element.querySelector('.slot-number');
+            const nameEl = element.querySelector('.slot-name');
+            
+            return new Promise(resolve => {
+                let ticks = 0;
+                const maxTicks = 15 + Math.floor(Math.random() * 10);
+                element.classList.add('slot-animation');
+                element.classList.remove('text-slate-400');
+                
+                const timer = setInterval(() => {
+                    numEl.innerText = Math.floor(Math.random() * state.classSize) + 1;
+                    ticks++;
+
+                    if (ticks >= maxTicks) {
+                        clearInterval(timer);
+                        element.classList.remove('slot-animation');
+                        numEl.innerText = finalValue;
+                        
+                        const name = state.names[finalValue - 1];
+                        nameEl.innerText = name ? name : "";
+                        
+                        if (type === 'p') {
+                            element.className = 'slot-box badge-primary';
+                        } else {
+                            element.className = 'slot-box badge-secondary';
+                        }
+                        resolve();
+                    }
+                }, 60);
+            });
+        }
+
+        async function runSelection() {
+            if (state.isDrawing) return;
+
+            const pool = [];
+            for (let i = 1; i <= state.classSize; i++) {
+                if (!state.excluded.includes(i)) pool.push(i);
+            }
+
+            if (pool.length < 9) {
+                showMessage(`対象人数が不足しています（現在：${pool.length}名 / 必要：9名）`);
+                return;
+            }
+
+            resetUIOnly();
+            state.isDrawing = true;
+            drawBtn.classList.add('hidden');
+            redrawBtn.classList.add('hidden');
+            
+            const shuffled = [...pool].sort(() => Math.random() - 0.5);
+            const selected = shuffled.slice(0, 9);
+
+            const sequence = [
+                { id: 'g1-p1', val: selected[0], type: 'p' },
+                { id: 'g1-p2', val: selected[1], type: 'p' },
+                { id: 'g1-alt', val: selected[2], type: 'a' },
+                { id: 'g2-p1', val: selected[3], type: 'p' },
+                { id: 'g2-p2', val: selected[4], type: 'p' },
+                { id: 'g2-alt', val: selected[5], type: 'a' },
+                { id: 'g3-p1', val: selected[6], type: 'p' },
+                { id: 'g3-p2', val: selected[7], type: 'p' },
+                { id: 'g3-alt', val: selected[8], type: 'a' }
+            ];
+
+            for (const item of sequence) {
+                await animateSlot(document.getElementById(item.id), item.val, item.type);
+            }
+
+            showMessage("全ての選出が完了しました");
+            state.isDrawing = false;
+            redrawBtn.classList.remove('hidden');
+        }
+
+        function resetUIOnly() {
+            slotIds.forEach(id => {
+                const el = document.getElementById(id);
+                el.querySelector('.slot-number').innerText = '-';
+                el.querySelector('.slot-name').innerText = '';
+                el.className = 'slot-box text-slate-400';
+            });
+        }
+
+        function resetAll() {
+            if (state.isDrawing) return;
+            resetUIOnly();
+            drawBtn.classList.remove('hidden');
+            redrawBtn.classList.add('hidden');
+            showMessage("結果をリセットしました");
+        }
+
+        drawBtn.addEventListener('click', runSelection);
+        redrawBtn.addEventListener('click', runSelection);
+        resetBtn.addEventListener('click', resetAll);
+
+    </script>
+</body>
+</html>
